@@ -9,8 +9,8 @@ import torch.nn.functional as F
 import transformers
 from accelerate import Accelerator, DistributedType, find_executable_batch_size
 from packaging import version
-from peft import PeftModel
-from peft import __version__ as PEFT_VERSION
+# from peft import PeftModel
+# from peft import __version__ as PEFT_VERSION
 from tqdm import tqdm
 from transformers.models.auto.modeling_auto import (
     MODEL_FOR_CAUSAL_LM_MAPPING_NAMES,
@@ -453,6 +453,7 @@ class HFLM(LM):
         HF's public interface relied on in this HFLM class)
         please consider subclassing HFLM and overriding this and other methods as needed.
         """
+        peft = False
 
         model_kwargs = kwargs if kwargs else {}
 
