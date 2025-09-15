@@ -100,6 +100,7 @@ class HFLM(LM):
         **kwargs,
     ) -> None:
         super().__init__()
+        gpus = torch.cuda.device_count()
 
         # optionally: take in an already-initialized transformers.PreTrainedModel
         if not isinstance(pretrained, str):
@@ -132,7 +133,6 @@ class HFLM(LM):
             assert isinstance(pretrained, str)
             assert isinstance(batch_size, (int, str))
 
-            gpus = torch.cuda.device_count()
             accelerator = Accelerator()
 
             if not (parallelize or accelerator.num_processes > 1):
@@ -204,7 +204,7 @@ class HFLM(LM):
         self.model.eval()
         self.model.tie_weights()
 
-        if (gpus >= 1 or str(self.device) == "mps") and isinstance(pretrained, str):
+        if isinstance(pretrained, str) and (gpus >= 1 or str(self.device) == "mps"):
             if not (parallelize or autogptq or ("device_map" in kwargs)):
                 # place model onto device requested manually,
                 # if not using HF Accelerate or device_map
