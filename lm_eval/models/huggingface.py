@@ -100,7 +100,8 @@ class HFLM(LM):
         **kwargs,
     ) -> None:
         super().__init__()
-        gpus = torch.cuda.device_count()
+        # gpus = torch.cuda.device_count()
+        gpus=1
 
         # optionally: take in an already-initialized transformers.PreTrainedModel
         if not isinstance(pretrained, str):
@@ -204,17 +205,19 @@ class HFLM(LM):
         self.model.eval()
         self.model.tie_weights()
 
-        if isinstance(pretrained, str) and (gpus >= 1 or str(self.device) == "mps"):
-            if not (parallelize or autogptq or ("device_map" in kwargs)):
-                # place model onto device requested manually,
-                # if not using HF Accelerate or device_map
-                # or any other option that preloads model onto device
-                try:
-                    self.model.to(self.device)
-                except ValueError:
-                    eval_logger.info(
-                        "Failed to place model onto specified device. This may be because the model is quantized via `bitsandbytes`. If the desired GPU is being used, this message is safe to ignore."
-                    )
+        # if isinstance(pretrained, str) and (gpus >= 1 or str(self.device) == "mps"):
+        #     if not (parallelize or autogptq or ("device_map" in kwargs)):
+        #         # place model onto device requested manually,
+        #         # if not using HF Accelerate or device_map
+        #         # or any other option that preloads model onto device
+        #         try:
+        #             self.model.to(self.device)
+        #         except ValueError:
+        #             eval_logger.info(
+        #                 "Failed to place model onto specified device. This may be because the model is quantized via `bitsandbytes`. If the desired GPU is being used, this message is safe to ignore."
+        #             )
+
+        self.model.to(self.device)
 
         self._create_tokenizer(
             pretrained,
